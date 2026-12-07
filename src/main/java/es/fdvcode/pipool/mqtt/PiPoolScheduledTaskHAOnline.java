@@ -1,6 +1,5 @@
 package es.fdvcode.pipool.mqtt;
 
-import java.io.IOException;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.concurrent.Executors;
@@ -13,6 +12,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import es.fdvcode.pipool.common.SystemCommand;
+import es.fdvcode.pipool.common.SystemCommand.SystemResult;
 import es.fdvcode.pipool.model.rele.Rele;
 import es.fdvcode.pipool.model.rele.StateRele;
 import es.fdvcode.pipool.model.rele.StateRele.CausaState;
@@ -110,9 +110,10 @@ public final class PiPoolScheduledTaskHAOnline implements PiPoolPeriodicTask {
 			persister.run();
 			
 			//Reboot App
-			sysCmd.runScript(script_restart);
+			SystemResult sr = sysCmd.runScript(script_restart);
+			log.info("RESULTAT Execució SystemCommand [{}] -> exitValue: {} Salida: {}.", script_restart, sr.getExitValue(), sr.getOut());
 		} 
-		catch (IOException | InterruptedException e) {
+		catch (Exception e) {
 			log.error("ERROR al fer Restart de la App PiPool.", e);
 		}
 	}
